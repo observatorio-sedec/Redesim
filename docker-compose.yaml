@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16
+    image: postgres:18.1
     container_name: postgres_redesim
     restart: always
     environment:
@@ -8,11 +8,11 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "5432:5432"
+      - "${DB_PORT}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
-      - scraper_net
+      - redesim_scraper_net
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 5s
@@ -20,23 +20,20 @@ services:
       retries: 5
 
   etl_redesim:
-      build:
-        context: .
-        dockerfile: Dockerfile
-      image: etl_redesim:latest
-      container_name: scraper_redesim
-      env_file:
-        - .env
-      depends_on:
-        postgres:
-          condition: service_healthy
-      networks:
-        - scraper_net
+    build: .
+    image: etl_redesim:latest
+    container_name: scraper_redesim
+    command: ["python", "etl.py"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - redesim_scraper_net
 
 volumes:
   pgdata:
 
 networks:
-  scraper_net:
+  redesim_scraper_net:
     driver: bridge
 

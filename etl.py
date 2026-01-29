@@ -114,7 +114,6 @@ def executar_sql(df):
 
     cur.close()
 
-# === PIPELINE PRINCIPAL ===
 if __name__ == "__main__":
     print("Iniciando downloads com controle de taxa (1 por vez)...")
 
@@ -164,7 +163,7 @@ if __name__ == "__main__":
     ]
     df_completo = df_completo[colunas_desejadas]
 
-    df_completo.to_excel("dados_processados.xlsx", index=False)
+    # df_completo.to_excel("dados_processados.xlsx", index=False)
     print("💾 Arquivo 'dados_processados.xlsx' salvo com sucesso!")
 
     print("📤 Inserindo dados no banco de dados...")
